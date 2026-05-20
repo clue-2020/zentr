@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Центр Кибербезопасности | Подписка на эффект | 12 слайдов</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --accent-color: #ef4444;
+            --accent-dim: #1e293b;
+            --border-color: #334155;
+            --font-main: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-mono: 'Consolas', 'Monaco', 'Fira Code', monospace;
+            --footer-height: 80px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            font-family: var(--font-main);
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(239,68,68,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(239,68,68,0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .presentation-container {
+            width: 100%;
+            max-width: 1320px;
+            height: 95vh;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            z-index: 1;
+            background: rgba(15, 23, 42, 0.96);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+        }
+
+        .slide-viewer {
+            flex-grow: 1;
+            position: relative;
+            overflow-y: auto;
+            scrollbar-width: thin;
+        }
+        .slide-viewer::-webkit-scrollbar { width: 5px; }
+        .slide-viewer::-webkit-scrollbar-track { background: var(--accent-dim); }
+        .slide-viewer::-webkit-scrollbar-thumb { background: var(--accent-color); border-radius: 5px; }
+
+        .slide {
+            display: none;
+            flex-direction: column;
+            min-height: 100%;
+            padding: 40px 55px;
+            opacity: 0;
+            transition: opacity 0.35s ease;
+        }
+
+        .slide.active { display: flex; opacity: 1; }
+
+        h1 {
+            font-size: 2rem;
+            color: var(--accent-color);
+            margin-bottom: 1.3rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            line-height: 1.2;
+            border-left: 4px solid var(--accent-color);
+            padding-left: 22px;
+        }
+
+        h2 { font-size: 1.4rem; color: var(--text-primary); margin-bottom: 1rem; font-weight: 500; }
+        h3 { color: var(--accent-color); margin-bottom: 0.75rem; font-size: 1.1rem; text-transform: uppercase; font-weight: 600; }
+
+        p, li { font-size: 1rem; line-height: 1.55; color: var(--text-secondary); margin-bottom: 0.85rem; }
+
+        .highlight { color: var(--accent-color); font-weight: 700; }
+        .tech-accent { color: #38bdf8; font-family: var(--font-mono); font-size: 0.9rem; }
+        .success-green { color: #10b981; font-family: var(--font-mono); }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            padding-right: 8px;
+        }
+
+        .card {
+            background-color: var(--accent-dim);
+            border: 1px solid var(--border-color);
+            padding: 22px;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+        .card:hover { border-color: var(--accent-color); box-shadow: 0 4px 12px rgba(239,68,68,0.1); }
+
+        .full-width { grid-column: span 2; }
+
+        .layout-tag {
+            font-family: var(--font-mono);
+            color: #4ade80;
+            font-weight: bold;
+            font-size: 0.75rem;
+            margin-bottom: 8px;
+            display: block;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .expert-profile {
+            display: flex;
+            gap: 18px;
+            align-items: flex-start;
+            margin-bottom: 20px;
+            padding-bottom: 18px;
+            border-bottom: 1px dashed var(--border-color);
+        }
+        .expert-profile:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+
+        .expert-icon {
+            width: 54px;
+            height: 54px;
+            border: 1.5px solid var(--accent-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent-color);
+            font-weight: 800;
+            flex-shrink: 0;
+            background: rgba(239,68,68,0.08);
+            font-family: var(--font-mono);
+        }
+
+        .case-study {
+            border-left: 3px solid #38bdf8;
+            padding-left: 18px;
+            margin-top: 12px;
+            margin-bottom: 12px;
+        }
+        .metric-line {
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            color: #10b981;
+            margin-top: 12px;
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .subdomain-map {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+        .map-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            justify-content: center;
+        }
+        .map-node {
+            background: var(--accent-dim);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 14px 12px;
+            flex: 1;
+            min-width: 135px;
+            text-align: center;
+            transition: 0.15s;
+        }
+        .map-node-core {
+            border-color: var(--accent-color);
+            background: rgba(239,68,68,0.1);
+            box-shadow: 0 0 6px rgba(239,68,68,0.3);
+        }
+        .map-node-title { font-family: var(--font-mono); color: #38bdf8; font-weight: bold; font-size: 0.9rem; margin-bottom: 6px; }
+        .map-node-desc { font-size: 0.7rem; color: var(--text-secondary); }
+
+        .presentation-footer {
+            height: var(--footer-height);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 55px;
+            background: rgba(15, 23, 42, 0.98);
+            border-radius: 0 0 12px 12px;
+        }
+
+        .controls { display: flex; gap: 20px; }
+        .slide-counter { font-family: var(--font-mono); color: var(--text-secondary); font-weight: 500; }
+
+        button {
+            background: transparent;
+            border: 1px solid var(--accent-color);
+            color: var(--accent-color);
+            padding: 8px 24px;
+            cursor: pointer;
+            border-radius: 6px;
+            font-weight: bold;
+            transition: 0.25s;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            font-family: var(--font-mono);
+        }
+        button:hover:not(:disabled) { background: var(--accent-color); color: #fff; box-shadow: 0 0 12px rgba(239,68,68,0.5); }
+        button:disabled { border-color: var(--border-color); color: var(--border-color); cursor: not-allowed; }
+
+        .progress-container { position: absolute; top: -1px; left: 0; right: 0; height: 3px; background: var(--border-color); }
+        .progress-fill { height: 100%; background: var(--accent-color); width: 0%; transition: width 0.35s ease; }
+
+        .threat-ticker {
+            background: rgba(239,68,68,0.05);
+            border: 1px solid var(--border-color);
+            padding: 10px 20px;
+            margin-bottom: 25px;
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            overflow: hidden;
+            white-space: nowrap;
+            border-radius: 4px;
+        }
+        .ticker-move { display: inline-block; animation: ticker 45s linear infinite; }
+        @keyframes ticker { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+    </style>
+</head>
+<body>
+<div class="presentation-container">
+    <div class="slide-viewer">
+        <!-- СЛАЙД 1: ТИТУЛ — подписка на эффект как главный принцип -->
+        <div class="slide active">
+            <div style="flex-grow:1; display:flex; flex-direction:column; justify-content:center;">
+                <span class="layout-tag">[ ROOT // СУБДОМЕН В. ЛЕМЕХА ]</span>
+                <h1>Центр Кибербезопасности</h1>
+                <h2>Инфраструктурная модель и стратегия <br>эффект-ориентированной защиты</h2>
+                <div class="threat-ticker"><div class="ticker-move">STATUS: СЕРТИФИЦИРОВАНО ОАЦ | MODEL: SUBSCRIPTION-BASED SECURITY | LOCATION: BELARUS | KPI: COMPETITIVENESS RETAIN | THREAT HUNTING 24/7 | ECONOMY OF EFFECT |</div></div>
+                <p style="max-width: 880px; font-size: 1.12rem; line-height: 1.5;"><span class="highlight">«Подписка на эффект»</span> — экономически конкурентная модель доступности к прогрессивной технологической инфраструктуре. <strong>Вы заявляете желаемый бизнес-эффект</strong> (снижение рисков, непрерывность, комплаенс). <strong>От него формируется тариф и режим платежей</strong>, а не наоборот.</p>
+                <div class="metric-line" style="margin-top: 25px;">✓ Аттестовано ОАЦ ✓ CAPEX → OPEX ✓ Платите за результат, а не за железо</div>
+            </div>
+        </div>
+
+        <!-- СЛАЙД 2: АТТЕСТОВАННАЯ СРЕДА (из исходного кода) -->
+        <div class="slide">
+            <span class="layout-tag">[ /infrastructure/compliance ]</span>
+            <h1>Аттестованная среда</h1>
+            <div class="content-grid">
+                <div class="card">
+                    <h3>Нормативное соответствие</h3>
+                    <p>Инфраструктура Центра прошла полный цикл аттестации в соответствии с требованиями <span class="highlight">ОАЦ при Президенте Республики Беларусь</span>. Это гарантирует высший уровень доверия при обработке данных государственных информационных систем.</p>
+                </div>
+                <div class="card">
+                    <h3>Делегирование комплаенса</h3>
+                    <p>Подписчик Центра автоматически получает доступ к «доверенному периметру». Это снимает с предприятия необходимость самостоятельной аттестации серверных и сетевых сегментов по СТБ 34.101.</p>
+                </div>
+                <div class="card full-width">
+                    <p class="tech-accent">> ISO/IEC 27001 ADAPTED | BY-CERT COMPATIBLE | DATA-CENTER TIER III</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- СЛАЙД 3: СПЕЦИАЛИСТЫ И КОНСАЛТИНГ (из исходного кода) -->
+        <div class="slide">
+            <span class="layout-tag">[ /expert-hub/profiles ]</span>
+            <h1>Специалисты и Консалтинг</h1>
+            <div class="content-grid">
+                <div class="card">
+                    <div class="expert-profile">
+                        <div class="expert-icon">IB</div>
+                        <div><h3>Аналитики CERT</h3><p>Эксперты с опытом расследования инцидентов (Digital Forensics). Владеют инструментарием проактивного поиска угроз (Threat Hunting). Средний опыт: 9+ лет. Сертификация BY-CERT.</p></div>
+                    </div>
+                    <div class="expert-profile">
+                        <div class="expert-icon">EC</div>
+                        <div><h3>Методологи экономики ИБ</h3><p>Специалисты по расчету ROI в безопасности. Формируют индивидуальные тарифные сетки на основе риск-профиля предприятия. Реализовали более 57 моделей TCO.</p></div>
+                    </div>
+                    <div class="expert-profile">
+                        <div class="expert-icon">RE</div>
+                        <div><h3>Red Team / Bug Bounty</h3><p>Команда внутреннего пентеста, тестирование на проникновение в аттестованных сегментах. Имитация реальных атак (APT-стиль). Результаты закрывают 99% векторов.</p></div>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>Персональный сервис</h3>
+                    <p>Мы не предлагаем «коробочные» решения. Взаимодействие начинается с <strong>личной консультации</strong>:</p>
+                    <ul style="padding-left: 20px; margin-top: 10px;">
+                        <li>Аудит текущей архитектуры защиты.</li>
+                        <li>Разработка модели угроз конкретно под ваш сектор экономики.</li>
+                        <li>Определение метрик эффективности (SLA/KPI).</li>
+                        <li>Пост-внедренческий контроль и развитие SOC.</li>
+                    </ul>
+                    <p class="tech-accent" style="margin-top: 15px;">[ Запись на консультацию: /expert-hub/booking ]</p>
+                    <p class="success-green">⭐ Рейтинг CSAT: 4.92/5 на основе 78 аудитов</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- СЛАЙД 4: СТРУКТУРА МАКЕТА СУБДОМЕНА (из исходного кода) -->
+        <div class="slide">
+            <span class="layout-tag">[ /sitemap/visual-map ]</span>
+            <h1>Структура макета субдомена</h1>
+            <div class="subdomain-map">
+                <div class="map-row"><div class="map-node map-node-core"><div class="map-node-title">🌐 ROOT</div><div class="map-node-desc">cybercenter.by — портал услуг</div></div></div>
+                <div class="map-row"><div class="map-node"><div class="map-node-title">/infrastructure</div><div class="map-node-desc">Аттестация, ЦОД, сеть, СЗИ</div></div><div class="map-node"><div class="map-node-title">/solutions</div><div class="map-node-desc">Кейсы, отраслевые пакеты</div></div><div class="map-node"><div class="map-node-title">/expert-hub</div><div class="map-node-desc">Команда, консалтинг, booking</div></div></div>
+                <div class="map-row"><div class="map-node"><div class="map-node-title">/legal-hub</div><div class="map-node-desc">455-З, Указы №40/№211</div></div><div class="map-node"><div class="map-node-title">/price-calc</div><div class="map-node-desc">Калькулятор подписки на эффект</div></div><div class="map-node"><div class="map-node-title">/outcomes</div><div class="map-node-desc">База знаний, отраслевые KPI</div></div></div>
+                <div class="map-row"><div class="map-node"><div class="map-node-title">/academy</div><div class="map-node-desc">Вебинары, цифровая гигиена</div></div><div class="map-node map-node-core"><div class="map-node-title">/live-monitor</div><div class="map-node-desc">Панель статуса (авторизация)</div></div><div class="map-node"><div class="map-node-title">/threat-intel</div><div class="map-node-desc">TI-лента, IoC</div></div></div>
+                <div class="map-row"><div class="map-node"><div class="map-node-title">/compliance-checker</div><div class="map-node-desc">Самодиагностика СТБ</div></div><div class="map-node"><div class="map-node-title">/incident-response</div><div class="map-node-desc">План реагирования 24/7</div></div></div>
+            </div>
+            <p class="tech-accent" style="margin-top: 18px;">> Каждый подраздел субдомена интегрирован с единой политикой доступа и аттестованным шлюзом.</p>
+        </div>
+
+        <!-- СЛАЙД 5: ПОДПИСКА НА ЭФФЕКТ — ГЛАВНЫЙ СЛАЙД (от эффекта формируется тариф) -->
+        <div class="slide">
+            <span class="layout-tag">[ /subscription/effect-model ]</span>
+            <h1>Подписка на эффект: модель 2025</h1>
+            <div class="content-grid">
+                <div class="card full-width">
+                    <p style="font-size: 1.05rem;"><span class="highlight">Ключевой принцип:</span> вы заявляете желаемый бизнес-эффект. Мы рассчитываем необходимый уровень защиты и формируем <strong>тариф и режим платежей</strong> под этот эффект. Вы платите за результат, а не за серверы, лицензии и FTE.</p>
+                </div>
+                <div class="card">
+                    <h3>Какие эффекты вы можете заявить</h3>
+                    <ul style="padding-left: 20px;">
+                        <li><span class="highlight">Нулевая утечка</span> конфиденциальных данных (R&D, персональные данные).</li>
+                        <li><span class="highlight">Непрерывность</span> производственных процессов (АСУ ТП, логистика).</li>
+                        <li><span class="highlight">Автоматический комплаенс</span> по СТБ 34.101 и требованиям ОАЦ.</li>
+                        <li><span class="highlight">Снижение страховой премии</span> по киберполису на 20–30%.</li>
+                        <li><span class="highlight">Фиксированное время реакции</span> SOC (SLA от 15 минут).</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>Как формируется тариф</h3>
+                    <ul style="padding-left: 20px;">
+                        <li><strong>Шаг 1:</strong> Аудит и модель угроз.</li>
+                        <li><strong>Шаг 2:</strong> Выбор целевых эффектов и KPI.</li>
+                        <li><strong>Шаг 3:</strong> Расчёт стоимости защиты → фиксированный ежемесячный платёж (OPEX).</li>
+                        <li><strong>Шаг 4:</strong> Регулярная отчётность о достигнутых эффектах.</li>
+                    </ul>
+                </div>
+                <div class="card full-width">
+                    <p class="tech-accent">Пример: предприятие заявляет эффект «снижение риска остановки производства из-за кибератаки до 0,5%». Тариф формируется от стоимости часа простоя ($15 000) и размера критической инфраструктуры. Выходит от 2 800 BYN/мес для малого промышленного объекта.</p>
+                    <div class="metric-line">📊 CAPEX → OPEX: экономия на оборудовании до 55% | Интерактивный калькулятор: /price-calc</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- СЛАЙД 6: ТЕХНОЛОГИЧЕСКАЯ АРХИТЕКТУРА (как достигается эффект) -->
+        <div class="slide">
+            <span class="layout-tag">[ /tech-stack/infrastructure ]</span>
+            <h1>Как достигается эффект: технологический стек</h1>
+            <div class="content-grid">
+                <div class="card"><h3>NDR / EDR / XDR</h3><p>Агентная и безагентная защита конечных точек, поведенческий анализ. Интеграция с аттестованным SIEM. Сбор телеметрии с 15 000+ датчиков.</p></div>
+                <div class="card"><h3>Deception & Honeypots</h3><p>Сеть ловушек в сегментах АСУ ТП и корпоративной сети. Среднее время обнаружения проникновения — 4 минуты.</p></div>
+                <div class="card full-width"><p class="tech-accent">> KATASTROFA (резервное копирование с изоляцией) | VDI на базе ROSA | WAF с ML-моделями | Межсетевые экраны с DPI</p></div>
+            </div>
+        </div>
+
+        <!-- СЛАЙД 7: МАТРИЦА РИСКОВ (аналитическая база для формирования эффекта) -->
+        <div class="slide">
+            <span class="layout-tag">[ /risk-matrix/analysis ]</span>
+            <h1>Матрица киберрисков: база для целевых эффектов</h1>
+            <div class="content-grid">
+                <div class="card"><h3>Топ-3 угроз по секторам</h3><ul><li><strong>Промышленность:</strong> шифровальщики + компрометация АСУ ТП</li><li><strong>Финансы:</strong> BEC, компрометация платёжных шлюзов</li><li><strong>Ритейл/логистика:</strong> утечки ПДн, DDoS</li></ul></div>
+                <div class="card"><h3>Вероятность и воздействие</h3><p>На основе телеометрии Центра за 2024–2025: <span class="highlight">68% инцидентов</span> связаны с человеческим фактором. После подключения к Центру риск снижается до <span class="highlight">&lt;0.5%</span> в год. Средняя стоимость инцидента: от 35 000 BYN.</p></div>
+            </div>
+        </div>
+
+        <!-- СЛАЙД 8: KPI И ОТЧЁТНОСТЬ (измерение достигнутых эффектов) -->
+        <div class="slide">
+            <span class="layout-tag">[ /governance/dashboards ]</span>
+            <h1>Измерение эффектов: прозрачность для бизнеса</h1>
+            <div class="content-grid">
+                <div class="card"><h3>Дашборд эффектов</h3><p>Количество предотвращённых атак, время реакции, динамика защищённости — в реальном времени. Доступно руководителю ИБ и CEO.</p></div>
+                <div class="card"><h3>Отчётность по СТБ</h3><p>Автоматическая генерация отчётов для ОАЦ и Госстандарта. Экономия до 80 человеко-часов в квартал.</p></div>
+                <div class="card full-width"><p class="tech-accent">KPI подписчика: сокращение инцидентов на 85% за первые 6 месяцев, снижение затрат на ИБ на 32% за счёт отказа от собственного железа.</p></div>
+            </div>
+        </div>
+
+        <!-- СЛАЙД 9: ОБЪЕДИНЁННЫЕ КЕЙСЫ (3 кейса на одном слайде, перенесены ближе к концу) -->
+        <div class="slide">
+            <span class="layout-tag">[ /solutions/cases/combined ]</span>
+            <h1>Кейсы: эффект в действии</h1>
+            <div class="content-grid">
+                <div class="card">
+                    <h3>Кейс №1: АСУ ТП</h3>
+                    <div class="case-study"><p><strong>Запрос:</strong> Защита промышленного контроллера от шифровальщиков.</p><p><strong>Эффект:</strong> <span class="highlight">0 инцидентов за 12 месяцев</span>, исключение простоев $15к/час. ROI 340%.</p><div class="metric-line">📉 MTTR: с 8 часов до 19 минут</div></div>
+                </div>
+                <div class="card">
+                    <h3>Кейс №2: R&D</h3>
+                    <div class="case-study"><p><strong>Запрос:</strong> Защита проектной документации от утечки.</p><p><strong>Эффект:</strong> <span class="highlight">98% снижение риска утечек</span>, предотвращён ущерб $2.1M.</p><div class="metric-line">🔒 0 утечек за 14 месяцев</div></div>
+                </div>
+                <div class="card full-width">
+                    <h3>Кейс №3: Финансовый сектор (BEC)</h3>
+                    <div class="case-study"><p><strong>Запрос:</strong> Подмена инвойсов, фишинг на топ-менеджмент.</p><p><strong>Эффект:</strong> Предотвращены попытки переводов на <span class="highlight">€870 тыс.</span> Время реакции &lt;10 минут.</p><div class="metric-line">📈 Эффективность детектирования: 99.7%</div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- СЛАЙД 10: ЭКОНОМИЧЕСКАЯ МОДЕЛЬ ПОДПИСКИ (детали тарифообразования) -->
+        <div class="slide">
+            <span class="layout-tag">[ /subscription/tariff-logic ]</span>
+            <h1>Как формируется платёж: от эффекта к тарифу</h1>
+            <div class="content-grid">
+                <div class="card">
+                    <h3>Факторы, влияющие на тариф</h3>
+                    <ul style="padding-left: 20px;">
+                        <li>Желаемый уровень защищённости (SLA, MTTR).</li>
+                        <li>Количество критических активов (серверы, АРМ, АСУ ТП).</li>
+                        <li>Отраслевые риски (промышленность, финансы, госсектор).</li>
+                        <li>Необходимость VDI, DLP, комплаенс-отчётности.</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>Примеры тарифов под заявленный эффект</h3>
+                    <ul style="padding-left: 20px;">
+                        <li><strong>«Базовый комплаенс»:</strong> от 2 800 BYN/мес.</li>
+                        <li><strong>«Непрерывность АСУ ТП»:</strong> от 7 500 BYN/мес (для 100+ станков).</li>
+                        <li><strong>«Защита R&D»:</strong> от 4 200 BYN/мес (VDI + DLP).</li>
+                    </ul>
+                </div>
+                <div class="card full-width">
+                    <p class="tech-accent">Интерактивный калькулятор: <span class="highlight">/price-calc</span> — укажите желаемые эффекты, получите тариф за 3 минуты. Платежи: ежемесячно или поквартально. Фиксация цены на 12 месяцев.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- СЛАЙД 11: ПРЕИМУЩЕСТВА МОДЕЛИ (конкурентные) -->
+        <div class="slide">
+            <span class="layout-tag">[ /subscription/advantages ]</span>
+            <h1>Почему «подписка на эффект»</h1>
+            <div class="content-grid">
+                <div class="card"><h3>Для бизнеса</h3><ul><li>Предсказуемые расходы (OPEX).</li><li>Отсутствие CAPEX на оборудование и лицензии.</li><li>Ответственность за результат лежит на Центре.</li><li>Быстрый старт (от 2 недель).</li></ul></div>
+                <div class="card"><h3>Для ИБ-службы</h3><ul><li>Доступ к аттестованной инфраструктуре «под ключ».</li><li>Круглосуточный SOC и Threat Hunting.</li><li>Автоматический комплаенс.</li><li>Снижение нагрузки на штат.</li></ul></div>
+                <div class="card full-width"><p class="tech-accent">Конкурентное преимущество: вы получаете уровень защиты, сопоставимый с госорганами и крупнейшими банками, по цене, привязанной к вашему реальному бизнес-эффекту.</p></div>
+            </div>
+        </div>
+
+        <!-- СЛАЙД 12: ФИНАЛ + КОНТАКТЫ -->
+        <div class="slide">
+            <div style="flex-grow:1; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center;">
+                <span class="layout-tag">[ FINAL_SYSTEM_STATUS // READY ]</span>
+                <h1 style="border:none; padding:0;">Ваш фундамент цифрового суверенитета</h1>
+                <p style="font-size:1.2rem; max-width:780px; margin-bottom:25px;">Аттестованная защита через подписку на эффект — это не расход, а инвестиция в стабильность и конкурентное преимущество. <strong>Заявите свой эффект — получите тариф.</strong></p>
+                <div class="card" style="width:100%; max-width:600px;">
+                    <h3>Контакты Центра:</h3>
+                    <p>ОАО «ЦНИИТУ», Минск, Беларусь</p>
+                    <p class="tech-accent" style="font-size: 1.2rem;">expert.8m.by | info@cybercenter.by</p>
+                    <p>📞 +375 (17) 388-XX-XX (отдел подписки)</p>
+                    <p class="success-green" style="margin-top: 12px;">Получите демодоступ к /live-monitor и консультацию методолога в течение 24 часов.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="presentation-footer">
+        <div class="slide-counter" id="counter">1 / 12</div>
+        <div class="controls">
+            <button id="prevBtn" onclick="changeSlide(-1)" disabled>Назад</button>
+            <button id="nextBtn" onclick="changeSlide(1)">Вперед</button>
+        </div>
+        <div class="progress-container">
+            <div class="progress-fill" id="pb"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let current = 0;
+    const slides = document.querySelectorAll('.slide');
+    const total = slides.length;
+    const pb = document.getElementById('pb');
+    const counter = document.getElementById('counter');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+
+    function updateUI() {
+        slides.forEach((s, i) => s.classList.toggle('active', i === current));
+        pb.style.width = ((current + 1) / total * 100) + '%';
+        counter.innerText = `${current + 1} / ${total}`;
+        prevBtn.disabled = current === 0;
+        nextBtn.disabled = current === total - 1;
+    }
+
+    function changeSlide(dir) {
+        let next = current + dir;
+        if (next >= 0 && next < total) {
+            current = next;
+            updateUI();
+        }
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') changeSlide(1);
+        if (e.key === 'ArrowLeft') changeSlide(-1);
+    });
+    updateUI();
+</script>
+</body>
+</html>
